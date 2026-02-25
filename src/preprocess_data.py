@@ -1,0 +1,61 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# Load the train dataset
+train = pd.read_csv("data/train.csv")
+
+ 
+# 1️⃣ Handle missing values
+ 
+
+# Fill categorical missing values with mode
+for col in ['Gender', 'Married', 'Dependents', 'Self_Employed']:
+    train[col].fillna(train[col].mode()[0], inplace=True)
+
+# Fill numeric missing values with median
+for col in ['LoanAmount', 'Loan_Amount_Term', 'Credit_History']:
+    train[col].fillna(train[col].median(), inplace=True)
+
+ 
+# 2️⃣ Encode categorical variables
+ 
+
+# Binary columns: Gender, Married, Education, Self_Employed, Loan_Status
+train['Gender'] = train['Gender'].map({'Male':1, 'Female':0})
+train['Married'] = train['Married'].map({'Yes':1, 'No':0})
+train['Education'] = train['Education'].map({'Graduate':1, 'Not Graduate':0})
+train['Self_Employed'] = train['Self_Employed'].map({'Yes':1, 'No':0})
+train['Loan_Status'] = train['Loan_Status'].map({'Y':1, 'N':0})
+
+# One-hot encoding for Dependents and Property_Area
+train = pd.get_dummies(train, columns=['Dependents', 'Property_Area'], drop_first=True)
+
+# Drop Loan_ID (not useful)
+train.drop('Loan_ID', axis=1, inplace=True)
+
+ 
+# 3️⃣ Split features and target
+ 
+X = train.drop('Loan_Status', axis=1)
+y = train['Loan_Status']
+
+ 
+# 4️⃣ Split into train and validation sets
+ 
+X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, random_state=42)
+
+ 
+# 5️⃣ Scale numeric features
+ 
+scaler = StandardScaler()
+num_cols = ['ApplicantIncome', 'CoapplicantIncome', 'LoanAmount', 'Loan_Amount_Term', 'Credit_History']
+X_train[num_cols] = scaler.fit_transform(X_train[num_cols])
+X_val[num_cols] = scaler.transform(X_val[num_cols])
+
+ 
+# 6️⃣ Final check
+ 
+print("X_train shape:", X_train.shape)
+print("X_val shape:", X_val.shape)
+print("Columns:", X_train.columns.tolist())
