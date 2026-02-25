@@ -19,23 +19,23 @@ from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 from tensorflow.keras.models import load_model
 
-# -----------------------------
+
 # LOAD DATA (CORRECT PATH)
-# -----------------------------
+
 data = pd.read_csv("data/train.csv")
 
-# -----------------------------
+
 # HANDLE MISSING VALUES
-# -----------------------------
+
 for col in data.columns:
     if data[col].dtype == 'object':
         data[col] = data[col].fillna(data[col].mode()[0])
     else:
         data[col] = data[col].fillna(data[col].median())
 
-# -----------------------------
+
 # ENCODING CATEGORICAL VARIABLES
-# -----------------------------
+
 data = pd.get_dummies(data, drop_first=True)
 
 # Make sure target column name is correct
@@ -43,23 +43,23 @@ data = pd.get_dummies(data, drop_first=True)
 X = data.drop("Loan_Status", axis=1)
 y = data["Loan_Status"]
 
-# -----------------------------
+
 # TRAIN TEST SPLIT
-# -----------------------------
+
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
-# -----------------------------
+
 # SCALING
-# -----------------------------
+
 scaler = StandardScaler()
 X_train = scaler.fit_transform(X_train)
 X_test = scaler.transform(X_test)
 
-# -----------------------------
+
 # MODELS
-# -----------------------------
+
 models = {
     "Logistic Regression": LogisticRegression(),
     "Random Forest": RandomForestClassifier(),
@@ -71,9 +71,9 @@ results = {}
 conf_matrices = {}
 roc_data = {}
 
-# -----------------------------
+
 # TRAIN & EVALUATE MODELS
-# -----------------------------
+
 for name, model in models.items():
     print("\n" + "="*50)
     print(f"Training {name}")
@@ -97,9 +97,9 @@ for name, model in models.items():
 
     roc_data[name] = (fpr, tpr, roc_auc)
 
-# -----------------------------
+
 # LOAD ANN MODEL (CORRECT PATH)
-# -----------------------------
+
 print("\n" + "="*50)
 print("Loading ANN Model")
 print("="*50)
@@ -122,9 +122,9 @@ fpr_ann, tpr_ann, _ = roc_curve(y_test, y_prob_ann)
 roc_auc_ann = auc(fpr_ann, tpr_ann)
 roc_data["ANN"] = (fpr_ann, tpr_ann, roc_auc_ann)
 
-# -----------------------------
+
 # CONFUSION MATRIX GRID
-# -----------------------------
+
 print("\nGenerating Combined Confusion Matrix Grid...")
 
 plt.figure(figsize=(15, 10))
@@ -138,9 +138,9 @@ plt.tight_layout()
 plt.savefig("combined_confusion_matrix.png")
 plt.close()
 
-# -----------------------------
+
 # ACCURACY BAR GRAPH
-# -----------------------------
+
 print("Generating Accuracy Comparison Bar Graph...")
 
 plt.figure()
@@ -152,9 +152,9 @@ plt.tight_layout()
 plt.savefig("accuracy_comparison.png")
 plt.close()
 
-# -----------------------------
+
 # ROC CURVE
-# -----------------------------
+
 print("Generating ROC Curve Comparison...")
 
 plt.figure()
